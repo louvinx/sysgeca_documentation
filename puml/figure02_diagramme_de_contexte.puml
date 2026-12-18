@@ -15,11 +15,10 @@ rectangle "SYSGECA" {
   usecase "3. Traiter un prêt" as UC3
   usecase "4. Enregistrer la production" as UC4
   usecase "5. Gérer les cotisations" as UC5
-  usecase "6. Organiser une assemblée générale" as UC6
-  usecase "7. Gérer les stocks" as UC7
-  usecase "8. Gérer les ventes" as UC8
-  usecase "9. Audit du système" as UC9
-  usecase "10. Envoyer un message" as UC10
+  usecase "6. Gérer les stocks" as UC6
+  usecase "7. Gérer les ventes" as UC7
+  usecase "8. Audit du système" as UC8
+  usecase "9. Envoyer un message" as UC9
 }
 
 personnel --> UC1
@@ -28,13 +27,12 @@ manager --> UC2
 personnel --> UC3
 membre --> UC4
 personnel --> UC5
-manager --> UC6
+personnel --> UC6
 personnel --> UC7
-personnel --> UC8
+admin --> UC8
 admin --> UC9
-admin --> UC10
-manager --> UC10
-personnel --> UC10
-membre --> UC10
+manager --> UC9
+personnel --> UC9
+membre --> UC9
 
 @enduml
