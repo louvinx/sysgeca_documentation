@@ -1,0 +1,362 @@
+@startuml SYSGECA
+title SYSGECA - Diagramme essentiel des classes
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+' ===================== ÉNUMÉRATIONS =====================
+enum StatutMembre {
+  ACTIF
+  INACTIF
+  SUSPENDU
+  DEMISSIONNAIRE
+}
+
+enum StatutPret {
+  EN_ATTENTE
+  EN_EXAMEN
+  APPROUVE
+  REJETE
+  DEBOURSE
+  ACTIF
+  TERMINE
+  EN_DEFAUT
+  RADIE
+  CLOTURE
+}
+
+enum TypePaiement {
+  PRET
+  COTISATION
+  VENTE
+  DEPENSE
+}
+
+enum StatutPaiement {
+  EN_ATTENTE
+  PAYE
+  APPROUVE
+  REJETE
+  EN_RETARD
+  ANNULE
+  REMBOURSE
+  PARTIEL
+  TERMINE
+  ECHOUE
+}
+
+enum TypeCompte {
+  ACTIF
+  PASSIF
+  CAPITAUX_PROPRES
+  REVENU
+  DEPENSE
+}
+
+enum StatutLivraison {
+  EN_ATTENTE
+  EN_COURS
+  LIVREE
+  RETOURNEE
+  ANNULEE
+  ECHOUEE
+}
+
+' ===================== CLASSES =====================
+class Cooperative {
+  nom : String
+  adresse : Text
+  statut : String
+  devisePrincipale : String
+  dateCreation : Date
+  telephone : String
+  email : String
+  statutJuridique : String
+  numeroImmatriculation : String
+  urlLogo : String
+  siteWeb : String
+  nomOperateur : String
+  emailContactPublic : String
+  dateDerniereMajLegale : Date
+  juridictionLegale : String
+}
+
+class Membre {
+  nom : String
+  prenom : String
+  numeroIdentification : String
+  statut : StatutMembre
+  dateAdhesion : Date
+  dateNaissance : Date
+  genre : String
+  adresse : Text
+  telephone : String
+  email : String
+  specialisationAgricole : String
+  urlPhotoProfil : String
+  --
+  nom_complet() : String
+  calculer_age() : Integer
+}
+
+class Role {
+  nom : String
+  description : Text
+}
+
+class Utilisateur {
+  nomUtilisateur : String
+  email : String
+  statut : String
+  motDePasseHache : String
+  derniereConnexion : DateTime
+  tentativesEchouees : Integer
+  verrouilleJusqua : DateTime
+}
+
+class Parcelle {
+  superficie : Numeric
+  uniteSuperficie : String
+  statut : String
+  description : Text
+  latitude : Numeric
+  longitude : Numeric
+  numeroCadastre : String
+  --
+  obtenir_coordonnees() : String
+  calculer_superficie_hectares() : Decimal
+  est_actif() : Boolean
+}
+
+class Production {
+  nomProduit : String
+  categorieProduit : String
+  dateRecolte : Date
+  biologique : Boolean
+  uniteMesure : String
+  notes : Text
+  details : JSON
+  --
+  quantite_totale_assignee() : Decimal
+  quantite_disponible() : Float
+  quantite_coherente() : Boolean
+  valeur_totale() : Float
+  benefice() : Float
+}
+
+class Stock {
+  quantiteActuelle : Numeric
+  seuilMinimum : Numeric
+  statut : String
+  seuilMaximum : Numeric
+  dernierInventaire : DateTime
+  nomEntrepot : String
+  zoneEntrepot : String
+  bacStockage : String
+  referenceApprovisionnement : String
+}
+
+class Vente {
+  quantiteVendue : Numeric
+  prixUnitaire : Numeric
+  montantTotal : Numeric
+  dateVente : DateTime
+  numeroFacture : String
+  referencePaiement : String
+  canalVente : String
+  notes : Text
+}
+
+class Client {
+  nom : String
+  contact : String
+  email : String
+  adresse : Text
+  role : String
+  estActif : Boolean
+}
+
+class Pret {
+  montantDemande : Numeric
+  montantApprouve : Numeric
+  tauxInteret : Numeric
+  dureeMois : Integer
+  statutPret : StatutPret
+  numeroPret : String
+  dateDemande : Date
+  dateApprobation : Date
+  dateDeboursement : Date
+  dateEcheance : Date
+  objet : String
+  garanties : Text
+  motifRejet : Text
+  --
+  nom_membre() : String
+  numero_identification_membre() : String
+  remboursement_total() : Decimal
+}
+
+class Paiement {
+  typePaiement : TypePaiement
+  montant : Numeric
+  datePaiement : Date
+  statut : StatutPaiement
+  methodePaiement : String
+  notes : Text
+  description : Text
+  numeroReference : String
+  periodeFiscale : String
+  traitePar : String
+  estEnRetard : Boolean
+  periode : String
+  categorie : String
+  compteComptable : String
+  centreCout : String
+}
+
+class PlanCotisation {
+  typeCotisation : String
+  montant : Numeric
+  frequence : String
+  statutGlobal : String
+  dateDebut : Date
+  dateFin : Date
+  jourEcheanceMois : Integer
+  description : String
+  intervalleJours : Integer
+}
+
+class Budget {
+  titre : String
+  montant : Numeric
+  periode : String
+  annee : Integer
+  statut : String
+  description : Text
+  previsionRecettes : Numeric
+  previsionDepenses : Numeric
+  objectifReserveTresorerie : Numeric
+}
+
+class Message {
+  sujet : String
+  contenu : Text
+  dateEnvoi : DateTime
+  dateLecture : DateTime
+  statut : String
+  priorite : String
+  typeMessage : String
+  urlPieceJointe : String
+  dateExpiration : DateTime
+}
+
+class Compte {
+  code : String
+  nom : String
+  type : TypeCompte
+  solde : Numeric
+  estActif : Boolean
+  nomBanque : String
+  numeroCompte : String
+  description : Text
+}
+
+class "Écriture comptable" as EcritureComptable {
+  identifiant : BigInteger PK
+  identifiant_cooperative : BigInteger FK
+  identifiant_journal : BigInteger FK
+  numero_ecriture : Integer
+  date_ecriture : Date
+  libelle : String
+  type_source : String
+  identifiant_source : BigInteger
+  identifiant_ecriture_annulee : BigInteger FK nullable
+}
+
+class CalendarEvent {
+  titre : String
+  description : Text
+  dateEvenement : Date
+}
+
+class Delivery {
+  dateLivraison : DateTime
+  statut : StatutLivraison
+  adresse : Text
+  fraisLivraison : Numeric
+  nomLivreur : String
+  numeroSuivi : String
+}
+
+class Supplier {
+  nom : String
+  contact : String
+  email : String
+  adresse : Text
+  estActif : Boolean
+}
+
+class SolidarityContribution {
+  montantCentimes : Integer
+  frequence : String
+  periode : String
+  datePaiement : Date
+  reference : String
+}
+
+  identifiant : BigInteger PK
+  identifiant_cooperative : BigInteger FK
+  montant_centimes : BigInteger
+  type_mouvement : String
+  type_source : String
+  identifiant_source : BigInteger
+  identifiant_membre : BigInteger FK nullable
+  identifiant_membre_beneficiaire : BigInteger FK nullable
+  identifiant_ecriture_comptable : BigInteger FK nullable
+  identifiant_mouvement_annule : BigInteger FK nullable
+}
+
+' ===================== ASSOCIATIONS (présentes dans le modèle) =====================
+Cooperative "1" -- "0..*" Membre : regroupe
+Membre "0..*" -- "0..1" Role : occupe
+Utilisateur "0..*" -- "0..1" Membre : compte par défaut
+Membre "1" -- "0..*" Parcelle : possède
+Cooperative "1" -- "0..*" Parcelle : gère
+Cooperative "1" -- "0..*" Production : enregistre
+Production "1" -- "0..*" Stock : alimente
+Cooperative "1" -- "0..*" Stock : détient
+Cooperative "1" -- "0..*" Vente : réalise
+Client "0..1" -- "0..*" Vente : achète
+Compte "0..1" -- "0..*" Vente : encaisse
+Membre "1" -- "0..*" Pret : contracte
+Cooperative "1" -- "0..*" Pret : accorde
+Cooperative "1" -- "0..*" Paiement : enregistre
+Compte "0..1" -- "0..*" Paiement : reçoit
+PlanCotisation "0..1" -- "0..*" Paiement : règle
+Membre "0..1" -- "0..*" Paiement : effectue
+Vente "0..1" -- "0..*" Paiement : règle
+Pret "0..1" -- "0..*" Paiement : rembourse
+Budget "0..1" -- "0..*" Paiement : impute
+Supplier "0..1" -- "0..*" Paiement : concerne
+Cooperative "1" -- "0..*" CalendarEvent : organise
+Cooperative "1" -- "0..*" Delivery : organise
+Vente "0..1" -- "0..*" Delivery : livre
+Cooperative "1" -- "0..*" Supplier : référence
+Supplier "0..1" -- "0..*" Stock : approvisionne
+Cooperative "1" -- "0..*" SolidarityContribution : collecte
+Membre "1" -- "0..*" SolidarityContribution : verse
+Membre "0..1" -- "0..*" Message : expéditeur
+Membre "0..1" -- "0..*" Message : destinataire
+Cooperative "1" -- "0..*" Message : héberge
+Cooperative "1" -- "0..*" EcritureComptable : comptabilise
+
+' ===================== DÉPENDANCES VERS LES ÉNUMÉRATIONS =====================
+Membre ..> StatutMembre
+Pret ..> StatutPret
+Paiement ..> TypePaiement
+Paiement ..> StatutPaiement
+Compte ..> TypeCompte
+
+' ===================== NOTES =====================
+@enduml

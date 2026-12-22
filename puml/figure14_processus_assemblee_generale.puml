@@ -1,0 +1,26 @@
+@startuml
+title Organisation d'une assemblée générale
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #F4F7F5
+  BorderColor #245B42
+  DiamondBackgroundColor #E7EFEA
+  DiamondBorderColor #245B42
+  StartColor #245B42
+  EndColor #245B42
+}
+
+start
+:Créer l'assemblée\n(titre, dates, lieu);
+if (Rôle administrateur\nou gestionnaire ?) then (oui)
+  :Planifier l'assemblée\n(SCHEDULED);
+  :Ajouter les participants;
+  :Ouvrir l'assemblée\n(IN_PROGRESS);
+  :Enregistrer les présences;
+  :Rédiger le procès-verbal\net les décisions;
+  :Terminer l'assemblée\n(COMPLETED);
+else (non)
+  :Accès refusé (403);
+endif
+stop
+@enduml

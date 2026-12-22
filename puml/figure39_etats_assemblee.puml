@@ -1,0 +1,19 @@
+@startuml
+title États de transition de l'assemblée
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F4F7F5
+  BorderColor #245B42
+  ArrowColor #245B42
+}
+
+[*] --> DRAFT : création de l'assemblée
+DRAFT --> SCHEDULED : planification\n(dates, lieu)
+DRAFT --> CANCELLED : annulation du brouillon
+SCHEDULED --> IN_PROGRESS : ouverture de la séance
+SCHEDULED --> CANCELLED : annulation avant la tenue
+IN_PROGRESS --> COMPLETED : clôture et procès-verbal
+IN_PROGRESS --> CANCELLED : interruption de la séance
+COMPLETED --> [*]
+CANCELLED --> [*]
+@enduml

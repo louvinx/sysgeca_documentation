@@ -1,0 +1,43 @@
+@startuml
+title Cas d'utilisation du module Gouvernance
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F4F7F5
+  BorderColor #245B42
+  ArrowColor #245B42
+}
+
+actor "Administrateur de coopérative" as Admin
+actor "Gestionnaire de coopérative" as Manager
+actor Membre
+
+rectangle "Module Gouvernance" {
+  usecase "Organiser les formations" as UC_Formation
+  usecase "Planifier une assemblée\n(ordinaire, extraordinaire, CA)" as UC_Planifier
+  usecase "Déposer les documents\nde l'assemblée" as UC_Documents
+  usecase "Enregistrer les présences" as UC_Presence
+  usecase "Créer une assemblée générale" as UC_Creer
+  usecase "Rédiger le procès-verbal\net les décisions" as UC_PV
+  usecase "Inviter les participants" as UC_Inviter
+  usecase "Consulter les assemblées" as UC_Consulter
+}
+
+Admin --> UC_Formation
+Admin --> UC_Planifier
+Admin --> UC_Documents
+Admin --> UC_Presence
+Admin --> UC_Creer
+Admin --> UC_PV
+Admin --> UC_Inviter
+Admin --> UC_Consulter
+Manager --> UC_Planifier
+Manager --> UC_Documents
+Manager --> UC_Presence
+Manager --> UC_Creer
+Manager --> UC_PV
+Manager --> UC_Inviter
+Manager --> UC_Consulter
+Membre --> UC_Consulter
+@enduml

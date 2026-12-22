@@ -1,8 +1,11 @@
 @startuml
-title Diagramme de cas utilisation du système SYSGECA
+title Diagramme de cas d’utilisation du système SYSGECA
 
 left to right direction
 skinparam shadowing false
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.5
+skinparam linetype ortho
 
 actor "Administrateur de Coopérative" as admin
 actor "Gestionnaire de Coopérative" as manager
