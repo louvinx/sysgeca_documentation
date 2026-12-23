@@ -1,25 +1,52 @@
 @startuml
-title Séquence d'approbation d'un prêt
+title Approbation d'un prêt
 
+skinparam backgroundColor white
 skinparam shadowing false
-actor "Membre" as member
-participant "LoanRequestPage" as page
-participant "LoanService" as service
-database "Database" as db
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam defaultFontColor black
+skinparam roundCorner 10
+skinparam titleFontColor #2E5729
+skinparam titleFontSize 14
+skinparam sequence {
+  ArrowColor #2E5729
+  ArrowFontColor black
+  LifeLineBorderColor #548235
+  ParticipantBackgroundColor #EBF5E6
+  ParticipantBorderColor #2E5729
+  ParticipantFontColor black
+  ActorBorderColor #2E5729
+  ActorBackgroundColor #EBF5E6
+  ActorFontColor black
+  GroupBorderColor #548235
+  GroupBackgroundColor white
+  DividerBackgroundColor #EBF5E6
+  DividerBorderColor #548235
+  DividerFontColor #2E5729
+}
+scale max 700*990
+autonumber
 
+actor "Membre" as member
+participant "Formulaire de prêt" as page
+participant "Service des prêts" as service
+database "Base de données" as db
+
+== Demande ==
 member -> page: Remplir la demande de prêt
 page -> service: Créer la demande
 service -> db: Enregistrer (PENDING)
 
+== Décision ==
 member -> page: Traiter la demande
 page -> service: Approuver le prêt
 service -> service: Vérifier la solvabilité
 alt Crédit acceptable
-    service -> db: Statut APPROVED\n+ calcul des échéances
-    service --> page: Prêt approuvé
+  service -> db: Statut APPROVED\nCalculer les échéances
+  service --> page: Prêt approuvé
 else Crédit refusé
-    service -> db: Statut REJECTED\n+ motif
-    service --> page: Prêt rejeté
+  service -> db: Statut REJECTED\nEnregistrer le motif
+  service --> page: Prêt rejeté
 end
-
 @enduml

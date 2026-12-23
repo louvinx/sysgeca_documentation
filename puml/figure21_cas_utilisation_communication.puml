@@ -2,6 +2,7 @@
 title Cas d'utilisation du module Communication
 
 left to right direction
+skinparam linetype ortho
 skinparam shadowing false
 skinparam backgroundColor White
 skinparam defaultFontName Arial

@@ -1,29 +1,56 @@
 @startuml
-title Séquence de collecte des cotisations
+title Collecte des cotisations
 
+skinparam backgroundColor white
 skinparam shadowing false
-actor "Comptable de Coopérative" as accountant
-participant "ContributionPlansPage" as page
-participant "ContributionPlanService" as service
-database "Database" as db
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam defaultFontColor black
+skinparam roundCorner 10
+skinparam titleFontColor #2E5729
+skinparam titleFontSize 14
+skinparam sequence {
+  ArrowColor #2E5729
+  ArrowFontColor black
+  LifeLineBorderColor #548235
+  ParticipantBackgroundColor #EBF5E6
+  ParticipantBorderColor #2E5729
+  ParticipantFontColor black
+  ActorBorderColor #2E5729
+  ActorBackgroundColor #EBF5E6
+  ActorFontColor black
+  GroupBorderColor #548235
+  GroupBackgroundColor white
+  DividerBackgroundColor #EBF5E6
+  DividerBorderColor #548235
+  DividerFontColor #2E5729
+}
+scale max 700*990
+autonumber
 
+actor "Comptable de coopérative" as accountant
+participant "Gestion des cotisations" as page
+participant "Service des cotisations" as service
+database "Base de données" as db
+
+== Plan ==
 accountant -> page: Créer un plan de cotisation
 page -> service: Créer le plan
 service -> db: Enregistrer le plan (ACTIVE)
 
+== Collecte ==
 accountant -> page: Exécuter le plan
 page -> service: Lancer la collecte
-
 loop Pour chaque membre
-    alt Paiement effectué
-        service -> db: Enregistrer le paiement (PAID)
-    else Non payé
-        service -> service: Marquer non payé + pénalités
-    end
+  alt Paiement effectué
+    service -> db: Enregistrer le paiement (PAID)
+  else Paiement non effectué
+    service -> service: Marquer non payé et appliquer les pénalités
+  end
 end
 
+== Suivi ==
 accountant -> page: Consulter les membres en retard
-page -> service: Récupérer les retardataires
-service --> page: Tableau de conformité (total collecté)
-
+page -> service: Récupérer les retards
+service --> page: Afficher le tableau de conformité\n(total collecté)
 @enduml

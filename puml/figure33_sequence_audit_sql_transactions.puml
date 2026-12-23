@@ -1,27 +1,53 @@
 @startuml
-title Séquence de sécurisation des transactions SQL
+title Sécurisation des transactions SQL
 
+skinparam backgroundColor white
 skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam defaultFontColor black
+skinparam roundCorner 10
+skinparam titleFontColor #2E5729
+skinparam titleFontSize 14
+skinparam sequence {
+  ArrowColor #2E5729
+  ArrowFontColor black
+  LifeLineBorderColor #548235
+  ParticipantBackgroundColor #EBF5E6
+  ParticipantBorderColor #2E5729
+  ParticipantFontColor black
+  ActorBorderColor #2E5729
+  ActorBackgroundColor #EBF5E6
+  ActorFontColor black
+  GroupBorderColor #548235
+  GroupBackgroundColor white
+  DividerBackgroundColor #EBF5E6
+  DividerBorderColor #548235
+  DividerFontColor #2E5729
+}
+scale max 700*990
+autonumber
+
 actor "Utilisateur" as user
 participant "Client React" as client
-participant "JwtAuthenticationMiddleware" as jwt
+participant "Middleware JWT" as jwt
 participant "API" as api
-participant "Service" as service
-database "Database" as db
+participant "Service métier" as service
+database "Base de données" as db
 
-user -> client: Requête (Bearer JWT)
-client -> jwt: Requête protégée
+== Authentification ==
+user -> client: Envoyer une requête (Bearer JWT)
+client -> jwt: Transmettre la requête protégée
 jwt -> jwt: Valider le token (HS256)
-jwt -> api: Requête autorisée
+jwt -> api: Autoriser la requête
 
-api -> service: Appel du service métier
-service -> db: Transaction SQL\n(filtrage multi-tenant automatique)
-
-alt Erreur base de données
-    db --> api: Exception gérée (422 / 500)
+== Transaction ==
+api -> service: Appeler le service métier
+service -> db: Exécuter la transaction SQL\n(filtrage multi-tenant automatique)
+alt Erreur de base de données
+  db --> api: Transmettre l'exception gérée (422 / 500)
 else Succès
-    service -> db: Commit + enregistrement AuditLog
-    api --> user: Réponse 2xx validée
+  service -> db: Valider et enregistrer l'AuditLog
+  api --> user: Retourner une réponse 2xx validée
 end
-
 @enduml
